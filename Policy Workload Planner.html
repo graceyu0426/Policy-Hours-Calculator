@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Policy Capacity Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont,
+        "SF Pro Text", "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #ffffff;      /* White background */
+      color: #111827;           /* Dark text */
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .app-header {
+      margin-bottom: 20px;
+    }
+
+    .app-title {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #0b0b0b;
+    }
+
+    .app-title-pill {
+      font-size: 0.75rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid #00B38855;
+      color: #007a62;
+      background: #00B38811;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .app-subtitle {
+      font-size: 0.9rem;
+      color: #374151;
+      max-width: 600px;
+      margin-top: 6px;
+    }
+
+    .card {
+      background: #ffffff;                        /* White card */
+      border-radius: 18px;
+      padding: 18px 20px;
+      border: 1px solid #e5e7eb;                  /* Light border */
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .08); /* Soft shadow */
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #374151;
+    }
+
+    .card-tag {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      color: #374151;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .help-text {
+      font-size: 0.8rem;
+      color: #4b5563;
+      margin-bottom: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 4px;
+      font-size: 0.85rem;
+    }
+
+    thead {
+      background: #f3f4f6;    /* pale gray header */
+    }
+
+    th, td {
+      padding: 8px 6px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #374151;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      font-size: 0.8rem;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    select:focus, input[type="number"]:focus {
+      border-color: #00B388;
+      box-shadow: 0 0 0 1px #00B38866;
+      background: #ffffff;
+    }
+
+    input[type="number"] {
+      max-width: 80px;
+    }
+
+    .btn-row {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    button {
+      border-radius: 999px;
+      padding: 7px 14px;
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    .btn-primary {
+      background: #00B388;                                      /* HPE Green */
+      color: white;
+      box-shadow: 0 8px 16px rgba(0, 179, 136, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 22px rgba(0, 179, 136, 0.45);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #7f1d1d;
+      border: 1px solid #fecaca;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+    }
+
+    .summary {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed #d1d5db;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.85rem;
+    }
+
+    .summary-block {
+      min-width: 140px;
+    }
+
+    .summary-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #374151;
+      margin-bottom: 2px;
+    }
+
+    .summary-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #0b0b0b;
+    }
+
+    .summary-note {
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <div class="app-title">
+        Policy Capacity Calculator
+        <span class="app-title-pill">Lifecycle Effort</span>
+      </div>
+      <p class="app-subtitle">
+        Pick lifecycle activities from your Policy Complexity &amp; Capacity Planner,
+        specify how many times you expect to do each, and get a total estimate in hours and business days.
+        Draft/Write/Create and Review each have multiple scenarios – choose the one that fits your case.
+      </p>
+    </header>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Lifecycle Activities</h2>
+        <span class="card-tag">From Excel model</span>
+      </div>
+
+      <p class="help-text">
+        Use the dropdowns to add activities, select scenarios, and enter counts.
+        The calculator uses the <strong>Hours Needed</strong> and <strong>Business Days Needed</strong> from your Excel sheet.
+      </p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 32px;">#</th>
+              <th>Lifecycle item</th>
+              <th style="width: 90px;">Count</th>
+              <th style="width: 150px;">Per item</th>
+              <th style="width: 170px;">Row total</th>
+              <th style="width: 40px;"></th>
+            </tr>
+          </thead>
+          <tbody id="rowsBody">
+          </tbody>
+        </table>
+      </div>
+
+      <div class="btn-row">
+        <div>
+          <button type="button" class="btn-primary" id="addRowBtn">➕ Add activity</button>
+          <button type="button" class="btn-secondary" id="resetBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div class="summary-block">
+          <div class="summary-label">Total hours</div>
+          <div class="summary-value" id="totalHoursDisplay">0 h</div>
+          <div class="summary-note">Sum of all activity hours × counts.</div>
+        </div>
+        <div class="summary-block">
+          <div class="summary-label">Total business days</div>
+          <div class="summary-value" id="totalDaysDisplay">0 days</div>
+          <div class="summary-note">Sum of all activity business days × counts.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const LIFECYCLE_ITEMS = [
+      { id: "request_intake", label: "Request intake review", hours: 3, days: 1 },
+
+      { id: "group_draft", label: "—— Draft / Write / Create — choose a scenario ——", hours: 0, days: 0, disabled: true },
+      { id: "draft_minor", label: "Scenario 1: Minor updates to existing policy", hours: 2, days: 2 },
+      { id: "draft_major", label: "Scenario 2: Major updates to existing policy", hours: 4, days: 5 },
+      { id: "draft_new_sme", label: "Scenario 3: New policy (SME identified & committed)", hours: 6, days: 10 },
+      { id: "draft_new_no_sme", label: "Scenario 4: New policy (no SME identified / committed)", hours: 8, days: 15 },
+
+      { id: "group_review", label: "—— Review — choose a scenario ——", hours: 0, days: 0, disabled: true },
+      { id: "review_light", label: "Scenario 1: Sanity review (<3 SMEs, no major changes)", hours: 1, days: 2 },
+      { id: "review_cdrm", label: "Scenario 2: Review by >3 SMEs within CDRM", hours: 8, days: 5 },
+      { id: "review_cross", label: "Scenario 3: Review by SMEs across functions", hours: 15, days: 10 },
+
+      { id: "publish", label: "Publish the policy on the policy site", hours: 1, days: 1 },
+      { id: "communicate", label: "Communicate / awareness / briefings", hours: 3, days: 2 },
+      { id: "retire", label: "Retire policy", hours: 1, days: 1 }
+    ];
+
+    let rowCounter = 0;
+
+    function getItemById(id) {
+      return LIFECYCLE_ITEMS.find(it => it.id === id) || LIFECYCLE_ITEMS[0];
+    }
+
+    function formatHours(h) { return `${Math.round(h * 10) / 10} h`; }
+    function formatDays(d) { return `${Math.round(d * 10) / 10} days`; }
+
+    function recalcRow(tr) {
+      const select = tr.querySelector("select");
+      const countInput = tr.querySelector("input[type='number']");
+      const perItemSpan = tr.querySelector(".per-item");
+      const rowTotalSpan = tr.querySelector(".row-total");
+
+      const item = getItemById(select.value);
+      const count = parseFloat(countInput.value) || 0;
+
+      const rowHours = item.hours * count;
+      const rowDays = item.days * count;
+
+      perItemSpan.textContent = formatHours(item.hours) + " · " + formatDays(item.days);
+      rowTotalSpan.textContent = formatHours(rowHours) + " · " + formatDays(rowDays);
+    }
+
+    function recalcTotals() {
+      let totalHours = 0, totalDays = 0;
+      document.querySelectorAll("#rowsBody tr").forEach(tr => {
+        const select = tr.querySelector("select");
+        const count = parseFloat(tr.querySelector("input").value) || 0;
+        const item = getItemById(select.value);
+        totalHours += item.hours * count;
+        totalDays += item.days * count;
+      });
+
+      document.getElementById("totalHoursDisplay").textContent = formatHours(totalHours);
+      document.getElementById("totalDaysDisplay").textContent = formatDays(totalDays);
+    }
+
+    function addRow(defaultItemId = "request_intake", defaultCount = 1) {
+      const tbody = document.getElementById("rowsBody");
+      const item = getItemById(defaultItemId);
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="row-index"></td>
+        <td>
+          <select>
+            ${LIFECYCLE_ITEMS.map(it =>
+              `<option value="${it.id}"
+                ${it.disabled ? "disabled style='color:#9ca3af; font-style:italic;'" : ""}
+                ${it.id === defaultItemId ? "selected" : ""}>
+                ${it.label}
+              </option>`
+            ).join("")}
+          </select>
+        </td>
+        <td><input type="number" min="0" step="1" value="${defaultCount}" /></td>
+        <td><span class="per-item"></span></td>
+        <td><span class="row-total"></span></td>
+        <td style="text-align:center;">
+          <button type="button" class="btn-danger">✕</button>
+        </td>
+      `;
+
+      tbody.appendChild(tr);
+      attachRowEvents(tr);
+      updateRowIndexes();
+      recalcRow(tr);
+      recalcTotals();
+    }
+
+    function updateRowIndexes() {
+      document.querySelectorAll("#rowsBody tr").forEach((tr, i) => {
+        tr.querySelector(".row-index").textContent = i + 1;
+      });
+    }
+
+    function attachRowEvents(tr) {
+      tr.querySelector("select").addEventListener("change", () => { recalcRow(tr); recalcTotals(); });
+      tr.querySelector("input").addEventListener("input", () => { recalcRow(tr); recalcTotals(); });
+      tr.querySelector(".btn-danger").addEventListener("click", () => { tr.remove(); updateRowIndexes(); recalcTotals(); });
+    }
+
+    function resetCalculator() {
+      document.getElementById("rowsBody").innerHTML = "";
+      addRow("request_intake", 1);
+      addRow("draft_minor", 1);
+      addRow("review_light", 1);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("addRowBtn").addEventListener("click", () => addRow());
+      document.getElementById("resetBtn").addEventListener("click", resetCalculator);
+      resetCalculator();
+    });
+  </script>
+</body>
+</html>
